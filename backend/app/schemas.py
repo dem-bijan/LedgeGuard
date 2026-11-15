@@ -65,3 +65,12 @@ class RegisterResponse(BaseModel):
     role: str
 
     model_config = {"from_attributes": True}
+
+
+class FlaggedAccountResponse(BaseModel):
+    id : uuid.UUID
+    rib: str
+    flagging_reason: str
+    flagged_at: datetime.datetime | None
+
+    model_config= {"from_attributes":True}

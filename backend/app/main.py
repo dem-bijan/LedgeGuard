@@ -1,15 +1,16 @@
-from app.schemas import LoginRequest, RegisterRequest, RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
+from app.schemas import LoginRequest, RegisterRequest, FlaggedAccountResponse,RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.ledger import InsufficientFundsException , AccountFlaggedException , FlaggedRecepientException,NotAccountOwnerException ,PendingTransferNotCancellableException,AccountNotFoundException 
-from app.ledger import get_account_by_id  ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper  ,transfer , account_getter , get_balance
+from app.ledger import get_account_by_id  ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper , get_flagged_accounts ,transfer , account_getter , get_balance
 from fastapi import Depends , FastAPI , Response
 from fastapi.middleware.cors import CORSMiddleware
 from app.users import login, register , EmailAlreadyExistsException
 from app.db import check_connection
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_role
 from app.models import User, PendingTransfer
+
 import uuid
 
 app = FastAPI()
@@ -85,10 +86,9 @@ def cancel_transaction_by_id(pending_transfer_id:uuid.UUID,db:Session =Depends(g
     return PendingTransferResponse(id=pt.id, to_rib=get_account_by_id(db, pt.to_account_id).rib, idempotency_key=pt.idempotency_key, description=pt.description, status=pt.status, execute_at=pt.execute_at, amount=pt.amount)
 
 
-
-
-
-
+@app.get("/analyst/flagged-accounts", response_model= list[FlaggedAccountResponse])
+def get_flagged_accounts_route(db:Session = Depends(get_db), analyst = Depends(require_role("analyst"))):
+    return get_flagged_accounts(db)
 
 
 

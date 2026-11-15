@@ -176,6 +176,10 @@ def pass_through_checker(session, account_id:uuid.UUID ):
         account.flagging_reason = "Suspicious activity"
         session.commit()
 
+def get_flagged_accounts(session)->list[Account]:
+    statement = select(Account).where(Account.flagged)
+    return session.execute(statement).scalars().all()
+
 
 class InsufficientFundsException(Exception):
     pass
