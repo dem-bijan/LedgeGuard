@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-15T16:03:46Z",
+  "title": "Design System: LedgerGuard",
+  "extensions": {
+    "colorMeta": {
+      "cool-paper": { "role": "neutral", "displayName": "Cool Paper", "canonical": "#f7f8f9", "tonalRamp": ["#14161a", "#1f2226", "#3a3e44", "#5b6168", "#8a9099", "#c4c9ce", "#e2e5e9", "#f7f8f9"] },
+      "surface-white": { "role": "neutral", "displayName": "Surface White", "canonical": "#ffffff", "tonalRamp": ["#14161a", "#2a2e34", "#454b52", "#6b7178", "#9ba1a9", "#cfd3d8", "#eceef0", "#ffffff"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#14161a", "tonalRamp": ["#0d0f12", "#14161a", "#24272c", "#3c4047", "#5b6168", "#8a9099", "#c4c9ce", "#f2f3f5"] },
+      "muted-ink": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#5b6168", "tonalRamp": ["#2a2e34", "#3c4047", "#4e535a", "#5b6168", "#7a8089", "#9ba1a9", "#c4c9ce", "#e2e5e9"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#e2e5e9", "tonalRamp": ["#9ba1a9", "#b4b9bf", "#c4c9ce", "#d3d7db", "#e2e5e9", "#edeff1", "#f4f5f7", "#fbfbfc"] },
+      "action-jade": { "role": "primary", "displayName": "Action Jade", "canonical": "#00917a", "tonalRamp": ["#032a23", "#04473b", "#066655", "#00917a", "#2bb49f", "#6ccfbf", "#a9e4da", "#e1f5f1"] },
+      "action-jade-foreground": { "role": "primary", "displayName": "Jade Foreground", "canonical": "#ffffff", "tonalRamp": ["#04211c", "#0a3a31", "#15564a", "#2bb49f", "#6ccfbf", "#a9e4da", "#e1f5f1", "#ffffff"] },
+      "action-jade-soft": { "role": "primary", "displayName": "Jade Soft", "canonical": "#e1f5f1", "tonalRamp": ["#066655", "#0d8571", "#2bb49f", "#6ccfbf", "#a9e4da", "#d2eee8", "#e1f5f1", "#f3fbf9"] },
+      "alert-red": { "role": "error", "displayName": "Alert Red", "canonical": "#c0392b", "tonalRamp": ["#3d100a", "#651a12", "#8f251a", "#c0392b", "#d3665a", "#e3938a", "#f0c0ba", "#fbeaea"] },
+      "alert-red-soft": { "role": "error", "displayName": "Alert Red Soft", "canonical": "#fbeaea", "tonalRamp": ["#8f251a", "#c0392b", "#d3665a", "#e3938a", "#eeaba3", "#f6d0cb", "#fbeaea", "#fdf5f4"] },
+      "note-1-deep-emerald": { "role": "identity", "displayName": "Deep Emerald", "canonical": "#0b6b3f", "tonalRamp": ["#031f12", "#0a3c23", "#0b6b3f", "#138a52", "#3dab77", "#7cc9a3", "#b8e3cd", "#e5f6ec"] },
+      "note-2-cobalt": { "role": "identity", "displayName": "Cobalt", "canonical": "#1a52b8", "tonalRamp": ["#071a3d", "#102e66", "#1a52b8", "#2f6ad4", "#6089de", "#96aeea", "#c6d4f3", "#e9edfb"] },
+      "note-3-ochre": { "role": "identity", "displayName": "Ochre", "canonical": "#9c5c0a", "tonalRamp": ["#2e1a03", "#4f2e06", "#9c5c0a", "#c17710", "#d99a45", "#e8bd85", "#f3dcbd", "#faedde"] },
+      "note-4-wine": { "role": "identity", "displayName": "Wine", "canonical": "#7a1d3a", "tonalRamp": ["#260a13", "#431221", "#7a1d3a", "#9e2c4d", "#c05f78", "#d998a9", "#ecc5d0", "#f8e6ec"] },
+      "note-5-slate-teal": { "role": "identity", "displayName": "Slate-Teal", "canonical": "#27595e", "tonalRamp": ["#0c1b1d", "#173233", "#27595e", "#37767c", "#649a9e", "#9ec1c4", "#cde2e3", "#e9f2f3"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page-level titles: 'Your accounts', 'Welcome back'." },
+      "title": { "displayName": "Title", "purpose": "Section and card titles: wordmark, 'Send money', 'Pending transfers'." },
+      "body": { "displayName": "Body", "purpose": "Form labels, descriptions, general interface copy." },
+      "label": { "displayName": "Label", "purpose": "Metadata, helper text, currency codes." },
+      "numeral": { "displayName": "Numeral", "purpose": "Every balance, amount, and RIB -- always Plex Mono, tabular, never Public Sans." }
+    },
+    "shadows": [
+      { "name": "resting-sm", "value": "0 1px 2px rgba(0,0,0,0.05)", "purpose": "The system's only shadow: a faint resting lift on account plates and the transfer form card. Never intensifies on hover." }
+    ],
+    "motion": [
+      { "name": "reveal-entrance", "value": "fade-in-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both", "purpose": "Staggered page-load entrance via --reveal-delay; skipped under prefers-reduced-motion." },
+      { "name": "settle-pulse", "value": "settle-pulse 1.1s ease-in-out infinite", "purpose": "Opacity pulse (1 <-> 0.55) on the 'Settling...' caption once a cooling-off countdown reaches zero; skipped under prefers-reduced-motion." },
+      { "name": "bar-shrink", "value": "width 1000ms linear (transition-[width] duration-1000 ease-linear)", "purpose": "The cooling-off bar's width transitions linearly each time the 1s client clock recomputes the remaining fraction." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The only solid-fill, pressable action in the system.",
+      "html": "<button class=\"ds-btn-primary\">Send</button>",
+      "css": ".ds-btn-primary { background: #00917a; color: #ffffff; padding: 8px 16px; border-radius: 8px; border: none; font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; transition: opacity 0.15s; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; } .ds-btn-primary:focus-visible { outline: 2px solid #00917a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard text input used across login, register, and the transfer form.",
+      "html": "<input class=\"ds-input\" placeholder=\"24-digit RIB\" />",
+      "css": ".ds-input { background: transparent; color: #14161a; border: 1px solid #e2e5e9; border-radius: 8px; padding: 8px 12px; font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; transition: border-color 0.15s, box-shadow 0.15s; } .ds-input:focus-visible { border-color: #00917a; box-shadow: 0 0 0 2px rgba(0,145,122,0.15); outline: none; }"
+    },
+    {
+      "name": "Account Plate",
+      "kind": "custom",
+      "refersTo": "note-plate",
+      "description": "Signature component: a full-width, full-strength denomination-colored plate holding one account's label, RIB, and balance.",
+      "html": "<div class=\"ds-note-plate\"><div><p class=\"ds-note-label\">Checking</p><p class=\"ds-note-rib\">MA00 1234 5678 9012 3456 7890</p></div><div class=\"ds-note-balance-wrap\"><p class=\"ds-note-balance\">4,250.00</p><p class=\"ds-note-currency\">MAD</p></div></div>",
+      "css": ".ds-note-plate { display: flex; align-items: center; justify-content: space-between; background: #0b6b3f; border-radius: 16px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: filter 0.15s; } .ds-note-plate:hover { filter: brightness(1.1); } .ds-note-label { color: #ffffff; font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; font-weight: 500; } .ds-note-rib { color: rgba(255,255,255,0.7); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.75rem; } .ds-note-balance-wrap { text-align: right; } .ds-note-balance { color: #ffffff; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-note-currency { color: rgba(255,255,255,0.7); font-size: 0.75rem; font-weight: 500; }"
+    },
+    {
+      "name": "Cooling-Off Bar",
+      "kind": "custom",
+      "refersTo": "cooling-off-bar",
+      "description": "Signature component: a shrinking bar visualizing time remaining in a pending transfer's cooling-off window, ticking live every second, pulsing 'Settling...' at zero.",
+      "html": "<div class=\"ds-cooloff\"><div class=\"ds-cooloff-track\"><div class=\"ds-cooloff-fill\" style=\"width: 42%\"></div></div><p class=\"ds-cooloff-caption\">Available at 3:14:02 PM</p></div>",
+      "css": ".ds-cooloff-track { height: 6px; width: 100%; overflow: hidden; border-radius: 9999px; background: #e2e5e9; } .ds-cooloff-fill { height: 100%; border-radius: 9999px; background: #00917a; transition: width 1000ms linear; } .ds-cooloff-caption { margin-top: 6px; font-size: 0.75rem; color: #5b6168; } .ds-cooloff-caption.settling { animation: ds-settle-pulse 1.1s ease-in-out infinite; } @keyframes ds-settle-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Standard hairline-bordered container used for forms, pending-transfer rows, and panels.",
+      "html": "<div class=\"ds-card\"><h2 class=\"ds-card-title\">Send money</h2></div>",
+      "css": ".ds-card { background: #ffffff; border: 1px solid #e2e5e9; border-radius: 16px; padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); } .ds-card-title { font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; font-size: 1rem; font-weight: 600; color: #14161a; letter-spacing: -0.01em; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Note Series",
+    "overview": "LedgerGuard reads like a small, trustworthy series of banknotes, not another flat SaaS dashboard and not a vintage-ledger pastiche. The shell itself is quiet -- a cool near-white ground, true near-black ink, no warm or cream tint anywhere -- so that the one thing that gets to carry color is account identity. Each account is assigned one of five fully-saturated, named denomination colors in rotation, rendered as a full-width color-field plate rather than a tint or a swatch. A customer tells accounts apart by color the way they'd recognize a 20 from a 100, before they've read a single digit. The jade/teal accent that used to carry the whole brand is demoted to strict action-only duty: buttons, links, focus rings, text selection. It never decorates and never stands in for identity. IBM Plex Mono is reserved exclusively for numerals -- balances and RIBs -- so every figure in the product reads with the same fixed-width authority, while Public Sans carries all interface text as a dense, institutional, non-decorative workhorse. The signature move is the pending-transfer cooling-off bar: a precise shrinking bar whose length visualizes the remaining wait, ticking live client-side every second, settling into a soft pulsing 'Settling...' micro-state at zero. This deliberately replaces a literal Pending->Executed status flip -- the backend's /pending-transfers endpoint only ever returns rows with status==\"pending\", so there is no live transitional state the frontend can honestly observe. The bar is the honest version of that idea.",
+    "keyCharacteristics": [
+      "Cool, warmth-free neutral shell; color belongs to account identity, not chrome.",
+      "Five full-strength denomination colors, cycling in fixed order, never tinted or varied by context.",
+      "Jade/teal accent restricted to pressable and interactive elements only.",
+      "Numerals always in IBM Plex Mono with tabular figures; everything else in Public Sans.",
+      "Flat surfaces, hairline borders, a single shadow-sm at most -- no layered elevation.",
+      "Motion is a staggered, reduced-motion-aware entrance plus a live-ticking signature countdown."
+    ],
+    "rules": [
+      { "name": "The Action-Only Accent Rule", "body": "Jade/teal appears exclusively on things you can press or things that state focus -- buttons, links, :focus-visible outlines, ::selection. It is never used to color a card, a heading, or a decorative element.", "section": "colors" },
+      { "name": "The Full-Strength Plate Rule", "body": "Account identity colors render at full saturation as solid plates, never as a tint, a border accent, or a background wash.", "section": "colors" },
+      { "name": "The Every-Numeral Rule", "body": "Any figure that represents money or a RIB renders in IBM Plex Mono with tabular-nums. Public Sans never carries a balance, an amount, or an account number.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Depth comes from a hairline border and surface-vs-background contrast first; shadow-sm is the only shadow token in the system and never intensifies on interaction.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do cycle the five denomination colors in fixed order (note-1 -> note-5, repeating) for account plates, never reassigning by balance, type, or anything else.",
+      "Do keep every balance, amount, and RIB in IBM Plex Mono with tabular figures.",
+      "Do confine jade/teal to buttons, links, focus rings, and selection -- nothing else.",
+      "Do let the cooling-off bar's width be the literal, continuously-recomputed fraction of time remaining, not a stepped or decorative animation."
+    ],
+    "donts": [
+      "Don't tint, lighten, or otherwise soften a denomination color -- it renders at full strength or not at all.",
+      "Don't let the warm/cream palette back in; the shell is cool-neutral only (#f7f8f9 background, true near-black ink).",
+      "Don't fabricate a Pending->Executed status transition in the UI -- the backend never emits that intermediate state, so the honest signal is the countdown bar and its 'Settling...' state, not an invented flip.",
+      "Don't add a second shadow weight or an elevation-on-hover pattern; depth stays flat and border-driven."
+    ]
+  }
+}

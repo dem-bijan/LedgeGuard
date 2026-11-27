@@ -1,6 +1,6 @@
 import axios from "axios"
 
-import { mapUser , mapPendingTransfer } from "./maps"
+import { mapUser , mapPendingTransfer, mapFlaggedAccount } from "./maps"
 
 // withCredentials: true makes the browser send the httpOnly auth cookie
 // on every request through this instance. No token is attached manually
@@ -21,8 +21,12 @@ api.interceptors.response.use((response)=>{
         response.data = mapUser(response.data);
     }
     if(response.config.url ==="/pending-transfers"){
-        const data = response.data.map((dat:{id:string, idempotency_key:string|null , description:string|null , status:string, execute_at:string  , amount:string , to_rib:string })=>mapPendingTransfer(dat))
+        const data = response.data.map((data:{id:string, idempotency_key:string|null , description:string|null , status:string, execute_at:string  , amount:string , to_rib:string })=>mapPendingTransfer(data))
         response.data =  data
+    }
+    if (response.config.url ==="/analyst/flagged-accounts"){
+        const data = response.data.map((data:{id:string,rib: string,flagging_reason: string,flagged_at: string})=>mapFlaggedAccount(data))
+        response.data = data
     }
     return response
 })

@@ -1,16 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
+  /* Soft cool-grey canvas with white elevated cards on top -- the
+     surface/shadow pairing a real banking app ships, not a flat
+     near-black-on-near-white dashboard. */
+  --background: #eef1f7;
   --surface: #ffffff;
-  --foreground: #0a0a0b;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --accent: #00a389;
+  --foreground: #12141c;
+  --muted: #666b78;
+  --border: #e3e6ef;
+  --shadow: 0 1px 2px rgba(18, 20, 28, 0.04), 0 8px 24px rgba(18, 20, 28, 0.06);
+
+  /* Action-only accent: a confident indigo-blue, reserved for things you
+     can press -- never decoration or account identity. */
+  --accent: #3454e0;
   --accent-foreground: #ffffff;
-  --accent-soft: #e3fbf6;
-  --danger: #dc2626;
-  --danger-soft: #fee2e2;
+  --accent-soft: #e8ecfc;
+
+  --danger: #d1453d;
+  --danger-soft: #fbeaea;
+  --warning: #b2690a;
+  --warning-soft: #fdf1df;
+  --success: #1a8c53;
+  --success-soft: #e4f6ec;
+
+  /* Account identity lives on a small avatar chip, not a full-bleed
+     plate -- a short rotation of muted-but-distinct hues. */
+  --avatar-1: #3454e0;
+  --avatar-2: #7a3de0;
+  --avatar-3: #0a8f82;
+  --avatar-4: #c2650f;
+  --avatar-5: #475569;
+
+  --font-sans: var(--font-public-sans);
 }
 
 @theme inline {
@@ -24,29 +46,78 @@
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-instrument-sans);
-  --font-mono: var(--font-plex-mono);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-5: var(--avatar-5);
+  --font-sans: var(--font-sans);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0b;
-    --surface: #141416;
-    --foreground: #fafafa;
-    --muted: #9ca3af;
-    --border: #27272a;
-    --accent: #2dd4bf;
-    --accent-foreground: #0a0a0b;
-    --accent-soft: rgba(45, 212, 191, 0.12);
-    --danger: #f87171;
-    --danger-soft: rgba(248, 113, 113, 0.12);
+  :root:not([data-theme="light"]) {
+    --background: #0c0e14;
+    --surface: #171a23;
+    --foreground: #f1f2f6;
+    --muted: #9298a6;
+    --border: #272b36;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --accent: #6d84ff;
+    --accent-foreground: #0c0e14;
+    --accent-soft: rgba(109, 132, 255, 0.14);
+    --danger: #ff6f68;
+    --danger-soft: rgba(255, 111, 104, 0.12);
+    --warning: #f0a541;
+    --warning-soft: rgba(240, 165, 65, 0.12);
+    --success: #3ecb81;
+    --success-soft: rgba(62, 203, 129, 0.12);
   }
+}
+
+:root[data-theme="dark"] {
+  --background: #0c0e14;
+  --surface: #171a23;
+  --foreground: #f1f2f6;
+  --muted: #9298a6;
+  --border: #272b36;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --accent: #6d84ff;
+  --accent-foreground: #0c0e14;
+  --accent-soft: rgba(109, 132, 255, 0.14);
+  --danger: #ff6f68;
+  --danger-soft: rgba(255, 111, 104, 0.12);
+  --warning: #f0a541;
+  --warning-soft: rgba(240, 165, 65, 0.12);
+  --success: #3ecb81;
+  --success-soft: rgba(62, 203, 129, 0.12);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-shadow {
+  box-shadow: var(--shadow);
 }
 
 @keyframes fade-in-up {
@@ -69,5 +140,17 @@ body {
     opacity: 0;
     animation: fade-in-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: var(--reveal-delay, 0ms);
+  }
+}
+
+/* A pending transfer's cooling-off indicator settling to zero. */
+@keyframes settle-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .settling {
+    animation: settle-pulse 1.1s ease-in-out infinite;
   }
 }

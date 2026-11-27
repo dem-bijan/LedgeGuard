@@ -6,6 +6,13 @@ import api from "../lib/api"
 import TransfertForm from "./TransferForm"
 import PendingTransfers from "./PendingTransfers"
 
+// Account identity lives on a small avatar chip, not the whole card --
+// each account gets one of these, cycling if there are more accounts
+// than colors. Written as complete literal class names, not built from
+// a template string, since Tailwind only generates CSS for classes it
+// can see as-is in the source -- bg-${x} would silently produce nothing.
+const AVATAR_BG_CLASSES = ["bg-avatar-1", "bg-avatar-2", "bg-avatar-3", "bg-avatar-4", "bg-avatar-5"] as const
+
 export default function DashboardContent({ user }: { user: User }) {
   const [accounts, setAccounts] = useState<Account[]>([])
   const [loading, setLoading] = useState(true)
@@ -38,7 +45,7 @@ export default function DashboardContent({ user }: { user: User }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="reveal border-b border-border bg-surface" style={delay(0)}>
+      <header className="reveal" style={delay(0)}>
         <div className="mx-auto flex max-w-2xl items-center gap-2.5 px-4 py-4">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-foreground">
             L
@@ -91,30 +98,40 @@ export default function DashboardContent({ user }: { user: User }) {
 
         {!loading && accounts.length > 0 && (
           <div className="mb-10 flex flex-col gap-3">
-            {accounts.map((account, i) => (
-              <div
-                key={account.id}
-                className="reveal flex items-center justify-between rounded-2xl border border-border bg-surface p-5 transition hover:border-accent/40"
-                style={delay(160 + i * 50)}
-              >
-                <div>
-                  <p className="font-medium text-foreground">
-                    {account.label}
-                  </p>
-                  <p className="font-mono text-xs text-muted">
-                    {account.rib}
-                  </p>
+            {accounts.map((account, i) => {
+              const avatarBgClass = AVATAR_BG_CLASSES[i % AVATAR_BG_CLASSES.length]
+              return (
+                <div
+                  key={account.id}
+                  className="card-shadow reveal flex items-center justify-between gap-4 rounded-[20px] bg-surface p-5 transition hover:-translate-y-0.5"
+                  style={delay(160 + i * 50)}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${avatarBgClass} text-sm font-semibold text-white`}
+                    >
+                      {account.label[0]?.toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground">
+                        {account.label}
+                      </p>
+                      <p className="text-xs text-muted">
+                        {account.rib}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xl font-bold tabular-nums text-foreground">
+                      {account.balance}
+                    </p>
+                    <p className="text-xs font-medium text-muted">
+                      {account.currency}
+                    </p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="font-mono text-xl font-semibold tabular-nums text-foreground">
-                    {account.balance}
-                  </p>
-                  <p className="text-xs font-medium text-muted">
-                    {account.currency}
-                  </p>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
         <div className="reveal mb-10" style={delay(160 + accounts.length * 50 + 50)}>

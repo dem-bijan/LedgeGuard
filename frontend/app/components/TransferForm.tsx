@@ -64,7 +64,7 @@ export default function TransfertForm({accounts,onTransfertSuccess}:{accounts:Ac
     return (
         <form
             onSubmit={onSubmit}
-            className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6 shadow-sm"
+            className="card-shadow flex flex-col gap-4 rounded-[20px] bg-surface p-6"
         >
             <h2 className="text-base font-semibold tracking-tight text-foreground">
                 Send money
@@ -79,7 +79,7 @@ export default function TransfertForm({accounts,onTransfertSuccess}:{accounts:Ac
                     value={fromRib}
                     onChange={(e) => setFromRib(e.target.value)}
                     required
-                    className="rounded-lg border border-border bg-transparent px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+                    className="rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
                 >
                     <option value="" disabled>
                         Select an account
@@ -102,7 +102,7 @@ export default function TransfertForm({accounts,onTransfertSuccess}:{accounts:Ac
                     onChange={(e) => setToRib(e.target.value)}
                     placeholder="24-digit RIB"
                     required
-                    className="rounded-lg border border-border bg-transparent px-3 py-2 font-mono text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+                    className="rounded-full border border-border bg-background px-4 py-2.5 text-sm tabular-nums text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
                 />
             </div>
 
@@ -119,7 +119,7 @@ export default function TransfertForm({accounts,onTransfertSuccess}:{accounts:Ac
                     min="0.01"
                     placeholder="0.00"
                     required
-                    className="rounded-lg border border-border bg-transparent px-3 py-2 font-mono text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+                    className="rounded-full border border-border bg-background px-4 py-2.5 text-sm font-semibold tabular-nums text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
                 />
             </div>
 
@@ -132,7 +132,7 @@ export default function TransfertForm({accounts,onTransfertSuccess}:{accounts:Ac
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="What's this for?"
-                    className="rounded-lg border border-border bg-transparent px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+                    className="rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
                 />
             </div>
 
@@ -143,12 +143,23 @@ export default function TransfertForm({accounts,onTransfertSuccess}:{accounts:Ac
             <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 {submitting ? "Sending..." : "Send"}
             </button>
             {flagged && (
-                <button type="button" onClick={confirmTheTransaction}> This Account is flagged , do you want to confirm your transaction anyway?</button>
+                <div className="rounded-2xl bg-warning-soft p-4">
+                    <p className="mb-3 text-sm text-warning">
+                        This recipient has been flagged as suspicious. Send anyway?
+                    </p>
+                    <button
+                        type="button"
+                        onClick={confirmTheTransaction}
+                        className="rounded-full border border-warning px-4 py-1.5 text-xs font-semibold text-warning transition hover:bg-warning hover:text-white"
+                    >
+                        Send anyway
+                    </button>
+                </div>
             )}
         </form>
     )

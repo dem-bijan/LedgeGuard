@@ -1,4 +1,4 @@
-import type { PendingTransfer, User } from "../types";
+import type { PendingTransfer, User , FlaggedAccount } from "../types";
 
 // The one translation boundary between the backend's snake_case JSON and
 // the frontend's camelCase User type. Called from both the client-side
@@ -24,5 +24,14 @@ export function mapPendingTransfer(data:{id:string, idempotency_key:string|null 
   executeAt: data.execute_at,
   amount: data.amount,
   toRib: data.to_rib
+  }
+}
+
+export function mapFlaggedAccount(data:{id:string,rib: string,flagging_reason: string,flagged_at: string | null }): FlaggedAccount{
+  return{
+    id :data.id,
+    rib:data.rib,
+    flaggingReason:data.flagging_reason,
+    flaggedAt: data.flagged_at || null
   }
 }

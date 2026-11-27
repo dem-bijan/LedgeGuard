@@ -116,10 +116,15 @@ def has_prior_transfers(session , from_account_id , to_account_id) -> bool:
 def transfer(session, idempotency_key: str , from_rib: str , to_rib: str, requester_id:uuid.UUID , amount: Decimal , description: str | None = None ,confirm_flagged_recipient:bool= False) -> Transaction | PendingTransfer:
     if from_rib == to_rib:
         raise ValueError("Cannot transfer to the same account")
-    stmt = select(Transaction).where(Transaction.idempotency_key == idempotency_key)                        
-    existing_transaction = session.execute(stmt).scalar_one_or_none()
+    transaction_stmt = select(Transaction).where(Transaction.idempotency_key == idempotency_key)                        
+    existing_transaction = session.execute(transaction_stmt).scalar_one_or_none()
     if existing_transaction:
         return existing_transaction
+    pending_transaction_statement = select(PendingTransfer).where(PendingTransfer.idempotency_key == idempotency_key)
+    existing_pending_transaction = session.execute(pending_transaction_statement).scalar_one_or_none()
+    if existing_pending_transaction:
+        return existing_pending_transaction
+    
     from_account = get_account_by_rib(session, from_rib)
     if from_account.owner_id != requester_id:
                 raise NotAccountOwnerException("You are not the owner of the from account") # can this be really a case ?sounds odd (avoidable by the front end)

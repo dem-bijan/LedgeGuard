@@ -15,6 +15,9 @@ export default async function Dashboard(){
     if(!user){
         redirect("/login")
     }
+    if(user.role === "analyst"){
+        redirect("/analyst")
+    }
 
 
     return <DashboardContent user={user} />

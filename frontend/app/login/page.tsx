@@ -40,7 +40,7 @@ export default function Login() {
       </div>
 
       <div
-        className="reveal w-full max-w-sm rounded-2xl border border-border bg-surface p-8 shadow-sm"
+        className="card-shadow reveal w-full max-w-sm rounded-[20px] bg-surface p-8"
         style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
       >
         <h1 className="mb-1 text-2xl font-bold tracking-tight text-foreground">
@@ -61,7 +61,7 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
               type="email"
               placeholder="you@example.com"
-              className="rounded-lg border border-border bg-transparent px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+              className="rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
             />
           </div>
 
@@ -75,7 +75,7 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)}
               type="password"
               placeholder="••••••••"
-              className="rounded-lg border border-border bg-transparent px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+              className="rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
             />
           </div>
 
@@ -85,7 +85,7 @@ export default function Login() {
 
           <button
             type="submit"
-            className="mt-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
+            className="mt-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
           >
             Log in
           </button>

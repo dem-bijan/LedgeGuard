@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Public_Sans } from "next/font/google";
 import "./globals.css";
 import StoreProvider from "./store/StoreProvider";
 import { getCurrentUser } from "./lib/getCurrentUser";
 
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
+const publicSans = Public_Sans({
+  variable: "--font-public-sans",
   subsets: ["latin"],
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -34,7 +28,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${instrumentSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${publicSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col"><StoreProvider initialUser={user}>{children}</StoreProvider></body>
     </html>

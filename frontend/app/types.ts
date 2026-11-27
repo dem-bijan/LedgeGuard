@@ -38,3 +38,17 @@ export interface TransferRequest{
     confirm_flagged_recipient: boolean | false
 
 }
+
+export interface FlaggedAccount{
+  id: string;
+  rib: string;
+  flaggingReason: string;
+  flaggedAt: string |null;
+
+}
+// 
+// class FlaggedAccountResponse(BaseModel):
+    // id : uuid.UUID
+    // rib: str
+    // flagging_reason: str
+    // flagged_at: datetime.datetime | None
