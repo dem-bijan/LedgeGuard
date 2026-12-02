@@ -60,20 +60,25 @@ def create_pending_transfer(session , fa_id:uuid.UUID , ta_id: uuid.UUID , reque
     session.commit()
     return pending_transfer
 
-def sweeper(session, user_id :uuid.UUID):
+async def sweeper(session, user_id :uuid.UUID , ConnectionManager):
     pending_transfers = select(PendingTransfer).where(PendingTransfer.requester_id == user_id , PendingTransfer.status =="pending" , PendingTransfer.execute_at <= datetime.datetime.now(datetime.timezone.utc)).with_for_update()
     result = session.execute(pending_transfers).scalars()
+    count= 0
     for transfer in result:
         balance = get_balance(session,transfer.from_account_id)
         if transfer.amount > balance :
             transfer.status = "failed"
+            count +=1
         else:
             transfer.status = "executed"
+            count +=1
             executed_transaction = create_transaction(session,transfer.description , [(transfer.from_account_id, -transfer.amount), (transfer.to_account_id,transfer.amount)] , transfer.idempotency_key)
             pass_through_checker(session, transfer.to_account_id)
             transfer.executed_transaction_id = executed_transaction.id
     
     session.commit()
+    if count > 0:
+        await ConnectionManager.broadCast({"event":"transfer_created"})
 
 def account_getter(session,user:User):
     stmt = session.query(Account).filter_by(owner_id = user.id).all()
@@ -200,4 +205,7 @@ class PendingTransferNotCancellableException(Exception):
 class AccountFlaggedException(Exception):
     pass
 class FlaggedRecepientException(Exception):
+    pass
+
+class NoAccountProvided(Exception):
     pass

@@ -1,7 +1,7 @@
 from app.schemas import LoginRequest, RegisterRequest, FlaggedAccountResponse,RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
-from app.ledger import InsufficientFundsException , AccountFlaggedException , FlaggedRecepientException,NotAccountOwnerException ,PendingTransferNotCancellableException,AccountNotFoundException 
+from app.ledger import InsufficientFundsException ,NoAccountProvided , AccountFlaggedException , FlaggedRecepientException,NotAccountOwnerException ,PendingTransferNotCancellableException,AccountNotFoundException 
 from app.ledger import get_account_by_id  ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper , get_flagged_accounts ,transfer , account_getter , get_balance
 from fastapi import Depends , FastAPI , Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,10 +10,12 @@ from app.db import check_connection
 from app.database import get_db
 from app.dependencies import get_current_user, require_role
 from app.models import User, PendingTransfer
-
+from app.ws import connectionManager
+from fastapi import WebSocket , WebSocketDisconnect
 import uuid
 
 app = FastAPI()
+manager = connectionManager()
 
 app.add_middleware(
     CORSMiddleware,
@@ -24,6 +26,21 @@ app.add_middleware(
 )
 
 
+
+
+@app.websocket("/ws/connect")
+async def connect(ws: WebSocket , currentUser=Depends(get_current_user)):
+    await ws.accept() 
+    manager.connect(ws)
+    while True:
+        try:
+            await ws.receive_json()
+        except WebSocketDisconnect:
+            manager.disconnect(ws)
+            break
+
+
+
 @app.get("/health")
 def health():
     try:
@@ -32,12 +49,14 @@ def health():
         db_ok = False
     return {"status": "ok" if db_ok else "degraded", "db": db_ok}
 @app.post("/transfer", response_model=TransferResponse | PendingTransferResponse)
-def create_transfer(request: TransferRequest , current_user=Depends(get_current_user), db :Session = Depends(get_db) , ):
-    sweeper(db , current_user.id)
+async def create_transfer(request: TransferRequest , current_user=Depends(get_current_user), db :Session = Depends(get_db) , ):
+    await sweeper(db , current_user.id, manager)
     result =  transfer(db , request.idempotency_key , request.from_rib , request.to_rib , current_user.id , request.amount , request.description ,confirm_flagged_recipient=request.confirm_flagged_recipient)
     if isinstance(result , PendingTransfer):
+        await manager.broadCast({"event":"pending_transfer_created"})
         pending_response = PendingTransferResponse(id=result.id, to_rib=get_account_by_id(db, result.to_account_id).rib, idempotency_key=result.idempotency_key, description=result.description, status=result.status, execute_at=result.execute_at, amount=result.amount)
         return JSONResponse(status_code=202 , content=pending_response.model_dump(mode="json"))
+    await manager.broadCast({"event":"transfer_created"})
     return JSONResponse(status_code=201,content=TransferResponse.model_validate(result).model_dump(mode="json") )
 
 @app.post("/register", response_model=RegisterResponse, status_code=201)
@@ -60,8 +79,8 @@ def login_user(request: LoginRequest,response: Response, db: Session = Depends(g
         raise ValueError("Invalid email or password")
     
 @app.get("/accounts")
-def get_accounts(db:Session=Depends(get_db) ,user = Depends(get_current_user)):
-    sweeper(db ,user.id)
+async def get_accounts(db:Session=Depends(get_db) ,user = Depends(get_current_user)):
+    await sweeper(db ,user.id, manager)
     accounts =  account_getter(db,user)
     return [
         AccountResponse(id=a.id  , rib=a.rib , label=a.label,currency = a.currency , balance= get_balance(db,a.id)) for a in accounts
@@ -81,19 +100,15 @@ def get_pending_transfers(db:Session=Depends(get_db), user = Depends(get_current
 
 
 @app.post("/pending-transfers/{pending_transfer_id}/cancel", response_model=PendingTransferResponse)
-def cancel_transaction_by_id(pending_transfer_id:uuid.UUID,db:Session =Depends(get_db)  ,user=Depends(get_current_user)):
+async def cancel_transaction_by_id(pending_transfer_id:uuid.UUID,db:Session =Depends(get_db)  ,user=Depends(get_current_user)):
     pt = cancel_pending_transfer(db ,pending_transfer_id , user.id )
+    await manager.broadCast({"event":"transfer_cancelled"})
     return PendingTransferResponse(id=pt.id, to_rib=get_account_by_id(db, pt.to_account_id).rib, idempotency_key=pt.idempotency_key, description=pt.description, status=pt.status, execute_at=pt.execute_at, amount=pt.amount)
 
 
 @app.get("/analyst/flagged-accounts", response_model= list[FlaggedAccountResponse])
 def get_flagged_accounts_route(db:Session = Depends(get_db), analyst = Depends(require_role("analyst"))):
     return get_flagged_accounts(db)
-
-
-
-
-
 
 
 
