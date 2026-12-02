@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
-import { Public_Sans } from "next/font/google";
+import { Archivo, Archivo_Black } from "next/font/google";
 import "./globals.css";
 import StoreProvider from "./store/StoreProvider";
 import { getCurrentUser } from "./lib/getCurrentUser";
 
-const publicSans = Public_Sans({
-  variable: "--font-public-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+});
+
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -28,7 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${publicSans.variable} h-full antialiased`}
+      className={`${archivo.variable} ${archivoBlack.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col"><StoreProvider initialUser={user}>{children}</StoreProvider></body>
     </html>

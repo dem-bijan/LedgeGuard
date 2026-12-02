@@ -5,6 +5,7 @@ import api from "../lib/api"
 import { setCredentials } from "../store/authSlice"
 import { useDispatch } from "react-redux"
 import { useState } from "react"
+import AuthShell from "../components/AuthShell"
 
 export default function Login() {
   const dispatch = useDispatch()
@@ -29,21 +30,24 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-background px-4">
+    <AuthShell>
       <div className="reveal flex items-center gap-2.5" style={{ "--reveal-delay": "0ms" } as React.CSSProperties}>
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-foreground">
+        <span
+          className="flex h-7 w-7 items-center justify-center rounded-md text-sm font-bold text-amber-foreground"
+          style={{ background: "var(--amber-gradient)" }}
+        >
           L
         </span>
-        <span className="text-base font-semibold tracking-tight text-foreground">
+        <span className="font-display text-base tracking-tight text-foreground">
           LedgerGuard
         </span>
       </div>
 
       <div
-        className="card-shadow reveal w-full max-w-sm rounded-[20px] bg-surface p-8"
+        className="shadow-lg reveal w-full max-w-sm rounded-lg bg-surface p-8"
         style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
       >
-        <h1 className="mb-1 text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="mb-1 font-display text-xl tracking-tight text-foreground">
           Welcome back
         </h1>
         <p className="mb-6 text-sm text-muted">
@@ -61,7 +65,7 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
               type="email"
               placeholder="you@example.com"
-              className="rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-amber focus:ring-2 focus:ring-amber/15"
             />
           </div>
 
@@ -75,7 +79,7 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)}
               type="password"
               placeholder="••••••••"
-              className="rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-amber focus:ring-2 focus:ring-amber/15"
             />
           </div>
 
@@ -85,12 +89,13 @@ export default function Login() {
 
           <button
             type="submit"
-            className="mt-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
+            className="mt-2 rounded-md px-5 py-2.5 text-sm font-semibold text-amber-foreground transition hover:opacity-90"
+            style={{ background: "var(--amber-gradient)" }}
           >
             Log in
           </button>
         </form>
       </div>
-    </div>
+    </AuthShell>
   )
 }
