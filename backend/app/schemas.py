@@ -43,6 +43,26 @@ class AccountResponse(BaseModel):
     currency: str
     balance: Decimal
 
+class TransactionEntryResponse(BaseModel):
+    id : uuid.UUID
+    amount: Decimal
+    description: str | None
+    created_at: datetime.datetime
+
+
+class AccountDetailResponse(BaseModel):
+    id : uuid.UUID
+    rib: str
+    label: str
+    currency: str
+    balance: Decimal
+    owner_name: str
+    owner_email: str
+    flagged: bool
+    flagging_reason: str | None
+    flagged_at: datetime.datetime | None
+    transactions: list[TransactionEntryResponse]
+
 
 class RegisterRequest(BaseModel):
     full_name: str

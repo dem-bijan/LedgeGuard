@@ -1,8 +1,8 @@
-from app.schemas import LoginRequest, RegisterRequest,AnalystAccountResponse, FlaggedAccountResponse,RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
+from app.schemas import LoginRequest,AccountDetailResponse,TransactionEntryResponse, RegisterRequest,AnalystAccountResponse, FlaggedAccountResponse,RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.ledger import InsufficientFundsException ,NoAccountProvided , AccountFlaggedException , FlaggedRecepientException,NotAccountOwnerException ,PendingTransferNotCancellableException,AccountNotFoundException 
-from app.ledger import get_account_by_id ,get_all_accounts ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper , get_flagged_accounts ,transfer , account_getter , get_balance
+from app.ledger import get_account_by_id ,get_user_by_id,get_all_accounts,get_transactions_for_account ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper , get_flagged_accounts ,transfer , account_getter , get_balance
 from fastapi import Depends , FastAPI , Response
 from fastapi.middleware.cors import CORSMiddleware
 from app.users import login, register , EmailAlreadyExistsException
@@ -113,6 +113,29 @@ def get_flagged_accounts_route(db:Session = Depends(get_db), analyst = Depends(r
 def get_all_accs(db:Session = Depends(get_db) , offset:int=0  , limit:int=20 ,analyst = Depends(require_role("analyst"))):
     res = get_all_accounts(db, limit,offset)
     return [AnalystAccountResponse(id=acc.id , rib=acc.rib ,label= acc.label,currency=acc.currency,balance=get_balance(db,acc.id),owner_name=usr.full_name,owner_email=usr.email,flagged=acc.flagged,flagging_reason=acc.flagging_reason ,flagged_at= acc.flagged_at)  for (acc,usr) in res]
+
+@app.get("/analyst/account/{account_id}/transactions", response_model=AccountDetailResponse)
+def get_account_transactions(account_id:uuid.UUID,db:Session=Depends(get_db),limit :int=20 , offset:int=0, analyst = Depends(require_role("analyst"))):
+    account = get_account_by_id(db, account_id)
+    owner = get_user_by_id(db, account.owner_id)
+    res = get_transactions_for_account(db, account_id, limit, offset)
+    transactions = [
+        TransactionEntryResponse(id=txn.id, amount=entry.amount, description=txn.description, created_at=entry.created_at)
+        for entry, txn in res
+    ]
+    return AccountDetailResponse(
+        id=account.id,
+        rib=account.rib,
+        label=account.label,
+        currency=account.currency,
+        balance=get_balance(db, account.id),
+        owner_name=owner.full_name,
+        owner_email=owner.email,
+        flagged=account.flagged,
+        flagging_reason=account.flagging_reason,
+        flagged_at=account.flagged_at,
+        transactions=transactions,
+    )
 
 #exception handlers 
 

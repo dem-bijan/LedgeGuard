@@ -2,6 +2,7 @@
 
 import type { User, FlaggedAccount } from "../types"
 import { useState, useEffect, type CSSProperties } from "react"
+import Link from "next/link"
 import api from "../lib/api"
 import AppHeader from "./AppHeader"
 import RevealText from "./ui/RevealText"
@@ -31,15 +32,24 @@ export default function AnalystContent({ user }: { user: User }) {
             <AppHeader user={user} tag="Analyst" />
 
             <div className="mx-auto max-w-7xl px-6 py-10">
-                <div className="mb-8">
-                    <RevealText
-                        as="h1"
-                        text="Flagged accounts"
-                        className="mb-1 font-display text-3xl tracking-tight text-foreground"
-                    />
-                    <p className="reveal text-sm text-muted" style={delay(260)}>
-                        Accounts currently held for suspected fraud. Read-only — no transfers happen from here.
-                    </p>
+                <div className="mb-8 flex items-end justify-between gap-4">
+                    <div>
+                        <RevealText
+                            as="h1"
+                            text="Flagged accounts"
+                            className="mb-1 font-display text-3xl tracking-tight text-foreground"
+                        />
+                        <p className="reveal text-sm text-muted" style={delay(260)}>
+                            Accounts currently held for suspected fraud. Read-only — no transfers happen from here.
+                        </p>
+                    </div>
+                    <Link
+                        href="/analyst/accounts"
+                        className="reveal text-sm font-medium text-steel transition hover:underline"
+                        style={delay(100)}
+                    >
+                        View all accounts →
+                    </Link>
                 </div>
 
                 {error && (

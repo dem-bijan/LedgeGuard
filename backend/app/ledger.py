@@ -191,7 +191,12 @@ def pass_through_checker(session, account_id:uuid.UUID ):
 def get_flagged_accounts(session)->list[Account]:
     statement = select(Account).where(Account.flagged)
     return session.execute(statement).scalars().all()
+def get_user_by_id(session, id:uuid.UUID):
+    return session.execute(select(User).where(User.id == id)).scalar_one()
 
+def get_transactions_for_account(session , account_id, limit,offset):
+    stmt = (select(LedgerEntry, Transaction).join(Transaction,Transaction.id == LedgerEntry.transaction_id).where(LedgerEntry.account_id == account_id).limit(limit).offset(offset).order_by(LedgerEntry.created_at.desc()))
+    return session.execute(stmt).all()
 
 class InsufficientFundsException(Exception):
     pass
