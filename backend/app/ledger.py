@@ -2,9 +2,8 @@
 from decimal import Decimal
 import uuid
 from sqlalchemy import func, select
-from app.models import User
 from sqlalchemy.exc import NoResultFound
-from app.models import Account, Transaction ,LedgerEntry ,PendingTransfer 
+from app.models import Account, Transaction ,LedgerEntry ,PendingTransfer ,User
 from app.schemas import PendingTransferResponse
 import datetime
 
@@ -110,6 +109,10 @@ def get_balance(session , account_id: uuid.UUID) -> Decimal:
     else:
         return Decimal(result) 
 
+def get_all_accounts(session , limit , offset):
+    statement = (select(Account,User).join(User, Account.owner_id==User.id).limit(limit).offset(offset=offset))
+    return session.execute(statement).all()
+
 def has_prior_transfers(session , from_account_id , to_account_id) -> bool:
     touched_accounts_ids = select(LedgerEntry.transaction_id).where(LedgerEntry.account_id == from_account_id)
     res = session.execute(
@@ -161,7 +164,6 @@ def cancel_pending_transfer(session, pending_transfer_id , current_user_id  ):
     else:
         raise PendingTransferNotCancellableException("This transaction was already made !")
     return result 
-
 
 def get_pending_transfers_for_user(session , user_id):
     statement = select(PendingTransfer).where(PendingTransfer.requester_id == user_id , PendingTransfer.status=="pending")

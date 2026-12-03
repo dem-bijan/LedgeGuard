@@ -1,8 +1,8 @@
-from app.schemas import LoginRequest, RegisterRequest, FlaggedAccountResponse,RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
+from app.schemas import LoginRequest, RegisterRequest,AnalystAccountResponse, FlaggedAccountResponse,RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.ledger import InsufficientFundsException ,NoAccountProvided , AccountFlaggedException , FlaggedRecepientException,NotAccountOwnerException ,PendingTransferNotCancellableException,AccountNotFoundException 
-from app.ledger import get_account_by_id  ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper , get_flagged_accounts ,transfer , account_getter , get_balance
+from app.ledger import get_account_by_id ,get_all_accounts ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper , get_flagged_accounts ,transfer , account_getter , get_balance
 from fastapi import Depends , FastAPI , Response
 from fastapi.middleware.cors import CORSMiddleware
 from app.users import login, register , EmailAlreadyExistsException
@@ -109,8 +109,10 @@ async def cancel_transaction_by_id(pending_transfer_id:uuid.UUID,db:Session =Dep
 @app.get("/analyst/flagged-accounts", response_model= list[FlaggedAccountResponse])
 def get_flagged_accounts_route(db:Session = Depends(get_db), analyst = Depends(require_role("analyst"))):
     return get_flagged_accounts(db)
-
-
+@app.get("/analyst/accounts",response_model=list[AnalystAccountResponse])
+def get_all_accs(db:Session = Depends(get_db) , offset:int=0  , limit:int=20 ,analyst = Depends(require_role("analyst"))):
+    res = get_all_accounts(db, limit,offset)
+    return [AnalystAccountResponse(id=acc.id , rib=acc.rib ,label= acc.label,currency=acc.currency,balance=get_balance(db,acc.id),owner_name=usr.full_name,owner_email=usr.email,flagged=acc.flagged,flagging_reason=acc.flagging_reason ,flagged_at= acc.flagged_at)  for (acc,usr) in res]
 
 #exception handlers 
 
@@ -156,3 +158,4 @@ def failed_for_flagging_reason(req,exc):
 @app.exception_handler(AccountFlaggedException)
 def failed_for_being_flagged(req,exc):
     return JSONResponse(status_code=403 , content={"detail":str(exc)})
+

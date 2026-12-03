@@ -54,6 +54,18 @@ class LoginRequest(BaseModel):
     email: str
     password: str
 
+class AnalystAccountResponse(BaseModel):
+    id: uuid.UUID
+    rib: str
+    label: str
+    currency: str
+    balance: Decimal
+    owner_name: str
+    owner_email: str
+    flagged: bool
+    flagging_reason: str | None
+    flagged_at: datetime.datetime | None
+
 class LoginResponse(BaseModel):
     access_token: str
 
