@@ -68,6 +68,14 @@ export interface AnalystAccount {
 export interface AccountDetail extends AnalystAccount{
     transactions: TransactionEntry[]
 }
+
+export interface AccountFlowEdge {
+    id: string
+    rib: string
+    isOutgoing: boolean
+    totalAmount: string
+    transactionsCount: number
+}
 // class TransactionEntryResponse(BaseModel):
 //     id : uuid.UUID
 //     amount: Decimal

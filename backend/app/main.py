@@ -1,8 +1,8 @@
-from app.schemas import LoginRequest,AccountDetailResponse,TransactionEntryResponse, RegisterRequest,AnalystAccountResponse, FlaggedAccountResponse,RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
+from app.schemas import AccountFlowEdge, LoginRequest,AccountDetailResponse,TransactionEntryResponse, RegisterRequest,AnalystAccountResponse, FlaggedAccountResponse,RegisterResponse, TransferResponse , TransferRequest , AccountResponse , PendingTransferResponse
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.ledger import InsufficientFundsException ,NoAccountProvided , AccountFlaggedException , FlaggedRecepientException,NotAccountOwnerException ,PendingTransferNotCancellableException,AccountNotFoundException 
-from app.ledger import get_account_by_id ,get_user_by_id,get_all_accounts,get_transactions_for_account ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper , get_flagged_accounts ,transfer , account_getter , get_balance
+from app.ledger import get_account_by_id ,get_many_accounts ,get_account_flow,get_user_by_id,get_all_accounts,get_transactions_for_account ,cancel_pending_transfer,get_pending_transfers_for_user ,sweeper , get_flagged_accounts ,transfer , account_getter , get_balance
 from fastapi import Depends , FastAPI , Response
 from fastapi.middleware.cors import CORSMiddleware
 from app.users import login, register , EmailAlreadyExistsException
@@ -58,6 +58,23 @@ async def create_transfer(request: TransferRequest , current_user=Depends(get_cu
         return JSONResponse(status_code=202 , content=pending_response.model_dump(mode="json"))
     await manager.broadCast({"event":"transfer_created"})
     return JSONResponse(status_code=201,content=TransferResponse.model_validate(result).model_dump(mode="json") )
+
+@app.get("/analyst/account/{account_id}/flows", response_model=list[AccountFlowEdge])
+def get_account_flows(account_id:uuid.UUID , db:Session=Depends(get_db) , analyst = Depends(require_role("analyst"))):
+    rows = get_account_flow(db, account_id)
+    neighbors = get_many_accounts(db, [row.account_id for row in rows])
+    accounts_map = {account.id: account for account in neighbors}
+    return [
+        AccountFlowEdge(
+            id=neighbor_id,
+            rib=accounts_map[neighbor_id].rib,
+            is_outgoing = direction == "outgoing",
+            total_amount=total_amount,
+            transactions_count=transfer_count
+        )
+        for neighbor_id, direction, total_amount, transfer_count in rows 
+    ]
+    
 
 @app.post("/register", response_model=RegisterResponse, status_code=201)
 def register_user(request: RegisterRequest, db: Session=Depends(get_db)):

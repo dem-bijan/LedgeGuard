@@ -6,6 +6,7 @@ import { setCredentials } from "../store/authSlice"
 import { useDispatch } from "react-redux"
 import { useState } from "react"
 import AuthShell from "../components/AuthShell"
+import RevealText from "../components/ui/RevealText"
 
 export default function Login() {
   const dispatch = useDispatch()
@@ -47,9 +48,11 @@ export default function Login() {
         className="shadow-lg reveal w-full max-w-sm rounded-lg bg-surface p-8"
         style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
       >
-        <h1 className="mb-1 font-display text-xl tracking-tight text-foreground">
-          Welcome back
-        </h1>
+        <RevealText
+          as="h1"
+          text="Welcome back"
+          className="mb-1 font-display text-xl tracking-tight text-foreground"
+        />
         <p className="mb-6 text-sm text-muted">
           Log in to your account
         </p>

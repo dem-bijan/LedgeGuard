@@ -49,6 +49,13 @@ class TransactionEntryResponse(BaseModel):
     description: str | None
     created_at: datetime.datetime
 
+class AccountFlowEdge(BaseModel):
+    id : uuid.UUID
+    rib : str
+    is_outgoing : bool
+    total_amount: Decimal
+    transactions_count: int
+
 
 class AccountDetailResponse(BaseModel):
     id : uuid.UUID

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import api from "../lib/api"
 import AuthShell from "../components/AuthShell"
+import RevealText from "../components/ui/RevealText"
 
 
 
@@ -50,9 +51,11 @@ export default function Register(){
         className="shadow-lg reveal w-full max-w-sm rounded-lg bg-surface p-8"
         style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
       >
-        <h1 className="mb-1 font-display text-xl tracking-tight text-foreground">
-          Create your account
-        </h1>
+        <RevealText
+          as="h1"
+          text="Create your account"
+          className="mb-1 font-display text-xl tracking-tight text-foreground"
+        />
         <p className="mb-6 text-sm text-muted">
           Sign up for LedgerGuard
         </p>

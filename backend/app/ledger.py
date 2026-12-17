@@ -4,7 +4,8 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.exc import NoResultFound
 from app.models import Account, Transaction ,LedgerEntry ,PendingTransfer ,User
-from app.schemas import PendingTransferResponse
+from sqlalchemy.orm import aliased 
+from sqlalchemy import case
 import datetime
 
                                                                                     
@@ -196,6 +197,21 @@ def get_user_by_id(session, id:uuid.UUID):
 
 def get_transactions_for_account(session , account_id, limit,offset):
     stmt = (select(LedgerEntry, Transaction).join(Transaction,Transaction.id == LedgerEntry.transaction_id).where(LedgerEntry.account_id == account_id).limit(limit).offset(offset).order_by(LedgerEntry.created_at.desc()))
+    return session.execute(stmt).all()
+
+def get_many_accounts(session, ids):
+    return session.execute(select(Account).where(Account.id.in_(ids) )).scalars().all()
+
+def get_account_flow(session , account_id):
+    LeOther = aliased(LedgerEntry)
+    direction = case((LedgerEntry.amount < 0, "outgoing"), else_="incoming")
+    stmt =(select(LeOther.account_id , direction, func.sum(func.abs(LedgerEntry.amount)) , func.count())
+        .join(LeOther, LedgerEntry.transaction_id == LeOther.transaction_id)
+        .where(
+            LedgerEntry.account_id == account_id , LeOther.account_id != LedgerEntry.account_id
+        )
+        .group_by(LeOther.account_id , direction)
+    )
     return session.execute(stmt).all()
 
 class InsufficientFundsException(Exception):

@@ -1,4 +1,4 @@
-import type { PendingTransfer, User , FlaggedAccount , AnalystAccount , AccountDetail , TransactionEntry} from "../types";
+import type { PendingTransfer, User , FlaggedAccount , AnalystAccount , AccountDetail , TransactionEntry, AccountFlowEdge} from "../types";
 
 // The one translation boundary between the backend's snake_case JSON and
 // the frontend's camelCase User type. Called from both the client-side
@@ -67,6 +67,22 @@ export function mapTransaction(data:{
     amount: data.amount,
     description: data.description,
     createdAt: data.created_at
+  }
+}
+
+export function mapAccountFlowEdge(data:{
+  id: string,
+  rib: string,
+  is_outgoing: boolean,
+  total_amount: string,
+  transactions_count: number
+}): AccountFlowEdge{
+  return{
+    id: data.id,
+    rib: data.rib,
+    isOutgoing: data.is_outgoing,
+    totalAmount: data.total_amount,
+    transactionsCount: data.transactions_count
   }
 }
 

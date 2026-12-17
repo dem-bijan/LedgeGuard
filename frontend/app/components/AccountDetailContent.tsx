@@ -1,6 +1,6 @@
 "use client"
 
-import type { User, AccountDetail, TransactionEntry } from "../types"
+import type { User, AccountDetail,AccountFlowEdge, TransactionEntry } from "../types"
 import { useEffect, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import api from "../lib/api"
@@ -8,6 +8,7 @@ import AppHeader from "./AppHeader"
 import RevealText from "./ui/RevealText"
 import SpotlightCard from "./ui/SpotlightCard"
 import CountUp from "./ui/CountUp"
+import FlowGraph from "./ui/FlowGraph"
 
 const PAGE_SIZE = 20
 
@@ -19,6 +20,9 @@ export default function AccountDetailContent({ user, accountId }: { user: User; 
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(true)
     const [loadingMore, setLoadingMore] = useState(false)
+    const [flowEdges, setFlowEdges] = useState<AccountFlowEdge[]>([])
+    const [flowEdgesLoaded, setFlowEdgesLoaded] = useState(false)
+    const [flowsError, setFlowsError] = useState("")
 
     function fetchDetail(nextOffset: number) {
         api.get(`/analyst/account/${accountId}/transactions?limit=${PAGE_SIZE}&offset=${nextOffset}`)
@@ -36,8 +40,21 @@ export default function AccountDetailContent({ user, accountId }: { user: User; 
             })
     }
 
+    function fetchFlowEdges(){
+        api.get(`/analyst/account/${accountId}/flows`)
+            .then((res) => {
+                const sorted = [...res.data].sort(
+                    (a: AccountFlowEdge, b: AccountFlowEdge) => parseFloat(b.totalAmount) - parseFloat(a.totalAmount)
+                )
+                setFlowEdges(sorted)
+            })
+            .catch((err) => setFlowsError(err.response?.data?.detail ?? "Something went wrong"))
+            .finally(() => setFlowEdgesLoaded(true))
+    }
+
     useEffect(() => {
         fetchDetail(0)
+        fetchFlowEdges()
     }, [accountId])
 
     function loadMore() {
@@ -114,6 +131,22 @@ export default function AccountDetailContent({ user, accountId }: { user: User; 
                                 )}
                             </div>
                         </SpotlightCard>
+
+                        <h2 className="reveal mb-1 mt-10 font-display text-lg tracking-tight text-foreground" style={delay(100)}>
+                            Money flow
+                        </h2>
+
+                        {flowsError && (
+                            <p className="reveal text-sm text-danger" style={delay(110)}>
+                                {flowsError}
+                            </p>
+                        )}
+
+                        {!flowsError && flowEdgesLoaded && (
+                            <div className="reveal mt-3" style={delay(110)}>
+                                <FlowGraph flows={flowEdges} centerLabel={detail.rib} centerSublabel={detail.label} />
+                            </div>
+                        )}
 
                         <h2 className="reveal mb-1 mt-10 font-display text-lg tracking-tight text-foreground" style={delay(120)}>
                             Transaction history

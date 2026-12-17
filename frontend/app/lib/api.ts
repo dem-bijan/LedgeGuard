@@ -1,6 +1,6 @@
 import axios from "axios"
 
-import { mapUser , mapPendingTransfer, mapFlaggedAccount, mapAnalystAccount, mapAccountDetail } from "./maps"
+import { mapUser , mapPendingTransfer, mapFlaggedAccount, mapAnalystAccount, mapAccountDetail, mapAccountFlowEdge } from "./maps"
 
 // withCredentials: true makes the browser send the httpOnly auth cookie
 // on every request through this instance. No token is attached manually
@@ -41,6 +41,9 @@ api.interceptors.response.use((response)=>{
     }
     if(/^\/analyst\/account\/[^/]+\/transactions$/.test(path)){
         response.data = mapAccountDetail(response.data)
+    }
+    if(/^\/analyst\/account\/[^/]+\/flows$/.test(path)){
+        response.data = response.data.map(mapAccountFlowEdge)
     }
     return response
 })

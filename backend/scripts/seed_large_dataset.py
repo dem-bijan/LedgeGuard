@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import insert
+from sqlalchemy import insert, select
 from app.database import engine
 from app.models import User, Account, Transaction, LedgerEntry
 from app.auth import hash_password
@@ -31,6 +31,14 @@ N_TRANSACTIONS = 50_000
 FLAG_RATE = 0.02             # fraction of accounts flagged
 BATCH_SIZE = 5000
 DAYS_OF_HISTORY = 90
+INITIAL_BALANCE_RANGE = (500, 5000)   # inclusive random range, MAD
+
+# The ledger is double-entry: a Transaction's entries must sum to 0 (see
+# create_transaction's check), so an account can't be funded from nothing.
+# Every account's starting balance is debited from this one dedicated
+# account instead -- it ends up with a large negative balance by design,
+# since it's the source every other account's money was funded from.
+RESERVE_EMAIL = "seed-reserve@example.com"
 
 SEED_PASSWORD_HASH = hash_password("SeedPass123!")
 
@@ -53,12 +61,47 @@ def main():
     run_tag = uuid.uuid4().hex[:8]
 
     seen_ribs = set()
-    users = []
+    # Reserve user/account are tracked separately from the seed customers
+    # below and merged into users/accounts only at the very end -- they
+    # must NOT go through the "generate 1-2 accounts per user" loop, or the
+    # reserve would get an extra, ordinary, unintended random account.
+    reserve_user_row = None
+    reserve_account_row = None
+    seed_users = []
     accounts = []
+
+    with engine.connect() as conn:
+        reserve_account_id = conn.execute(
+            select(Account.id).join(User, Account.owner_id == User.id).where(User.email == RESERVE_EMAIL)
+        ).scalar_one_or_none()
+
+    if reserve_account_id is None:
+        print("Creating reserve account...")
+        reserve_user_id = uuid.uuid4()
+        reserve_account_id = uuid.uuid4()
+        reserve_rib = generate_rib()
+        seen_ribs.add(reserve_rib)
+        reserve_user_row = {
+            "id": reserve_user_id,
+            "full_name": "Seed Reserve",
+            "email": RESERVE_EMAIL,
+            "hashed_password": SEED_PASSWORD_HASH,
+            "role": "customer",
+        }
+        reserve_account_row = {
+            "id": reserve_account_id,
+            "owner_id": reserve_user_id,
+            "rib": reserve_rib,
+            "label": "Reserve",
+            "currency": "MAD",
+            "flagged": False,
+            "flagging_reason": None,
+            "flagged_at": None,
+        }
 
     print(f"Generating {N_USERS} users (run tag: {run_tag})...")
     for i in range(N_USERS):
-        users.append({
+        seed_users.append({
             "id": uuid.uuid4(),
             "full_name": f"Seed User {i}",
             "email": f"seed-user-{run_tag}-{i}@example.com",
@@ -67,7 +110,7 @@ def main():
         })
 
     print("Generating accounts...")
-    for user in users:
+    for user in seed_users:
         for _ in range(random.randint(*ACCOUNTS_PER_USER)):
             rib = generate_rib()
             while rib in seen_ribs:
@@ -86,11 +129,41 @@ def main():
                 "flagged_at": random_past_timestamp() if flagged else None,
             })
 
-    account_ids = [a["id"] for a in accounts]
+    users = ([reserve_user_row] if reserve_user_row else []) + seed_users
+    if reserve_account_row:
+        accounts.append(reserve_account_row)
 
-    print(f"Generating {N_TRANSACTIONS} transactions ({N_TRANSACTIONS * 2} ledger entries)...")
+    account_ids = [a["id"] for a in accounts if a["id"] != reserve_account_id]
+
+    print(f"Funding {len(account_ids)} new accounts from the reserve...")
     transactions = []
     ledger_entries = []
+    funding_timestamp = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=DAYS_OF_HISTORY)
+    for account_id in account_ids:
+        initial_balance = round(random.uniform(*INITIAL_BALANCE_RANGE), 2)
+        txn_id = uuid.uuid4()
+        transactions.append({
+            "id": txn_id,
+            "idempotency_key": None,
+            "description": "Initial deposit",
+            "created_at": funding_timestamp,
+        })
+        ledger_entries.append({
+            "id": uuid.uuid4(),
+            "account_id": reserve_account_id,
+            "transaction_id": txn_id,
+            "amount": -initial_balance,
+            "created_at": funding_timestamp,
+        })
+        ledger_entries.append({
+            "id": uuid.uuid4(),
+            "account_id": account_id,
+            "transaction_id": txn_id,
+            "amount": initial_balance,
+            "created_at": funding_timestamp,
+        })
+
+    print(f"Generating {N_TRANSACTIONS} transactions ({N_TRANSACTIONS * 2} ledger entries)...")
     descriptions = [None, "Payment", "Transfer", "Invoice settlement", "Refund", "Subscription"]
     for _ in range(N_TRANSACTIONS):
         from_id, to_id = random.sample(account_ids, 2)
